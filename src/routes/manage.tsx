@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { type ChangeEvent, type CSSProperties, type FormEvent, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { contentQuery } from "@/lib/celebration";
@@ -34,8 +34,6 @@ export const Route = createFileRoute("/manage")({
 
 function ManagePage() {
   const qc = useQueryClient();
-  const { data } = useQuery(contentQuery);
-  const content = data ?? { media: [], wishes: [] };
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -212,13 +210,6 @@ function ManagePage() {
               {wishThanks}
             </p>
           )}
-          <div className="manage-wishes">
-            {content.wishes.map((wish) => (
-              <p key={wish.id}>
-                <strong>{wish.name}</strong>: {wish.message}
-              </p>
-            ))}
-          </div>
         </div>
       </section>
       {error && (
