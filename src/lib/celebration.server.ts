@@ -54,11 +54,17 @@ function createBlobServiceClient(): BlobServiceClient {
       }
     }
 
+    if (!connectionString.includes("AccountName=") || !connectionString.includes("AccountKey=")) {
+      throw new Error(
+        "AZURE_STORAGE_CONNECTION_STRING is not a valid connection string. Copy the full 'Connection string' (starting with DefaultEndpointsProtocol=https;AccountName=...;AccountKey=...), not just the Key.",
+      );
+    }
+
     try {
       return BlobServiceClient.fromConnectionString(connectionString);
     } catch (err) {
       throw new Error(
-        `Azure client init failed (keys: ${Object.keys(parts).join(", ") || "none"}): ${err instanceof Error ? err.message : String(err)}`,
+        `Azure client init failed: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
   }
