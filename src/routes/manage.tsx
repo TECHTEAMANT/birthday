@@ -51,7 +51,11 @@ function ManagePage() {
         if (!up.ok) throw new Error(`Upload failed (${up.status})`);
         await endUpload({ data: { path, name: f.name.slice(0, 300), type: f.type.startsWith("video/") ? "video" : "image" } });
       }
-    } catch { setError("Some files could not be uploaded. Please try again."); }
+    } catch (err) {
+      console.error("Media upload failed:", err);
+      const detail = err instanceof Error ? err.message : "";
+      setError(detail ? `Upload failed: ${detail}` : "Some files could not be uploaded. Please try again.");
+    }
     setBusy(false); event.target.value = ""; refresh();
   }
 
