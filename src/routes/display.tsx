@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { contentQuery, demoContent } from "@/lib/celebration";
 import ThreeBalloons from "@/components/ThreeBalloons";
-import brandLogo from "../../logo/logo776x120.png";
+import brandLogo from "../../Logo/logo776x120.png";
 
 const SLIDE_ANIMS = [
   "slide-anim-dissolve",
