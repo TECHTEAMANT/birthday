@@ -21,24 +21,57 @@ function cleanEnv(name: string): string | undefined {
   return raw.replace(/^["']|["']$/g, "").trim() || undefined;
 }
 
+function parseConnectionStringParts(connectionString: string): Record<string, string> {
+  const parts: Record<string, string> = {};
+  for (const segment of connectionString.split(";")) {
+    const idx = segment.indexOf("=");
+    if (idx <= 0) continue;
+    const key = segment.slice(0, idx).trim();
+    const val = segment.slice(idx + 1).trim();
+    if (key && val) parts[key] = val;
+  }
+  return parts;
+}
+
 function createBlobServiceClient(): BlobServiceClient {
   const connectionString = cleanEnv("AZURE_STORAGE_CONNECTION_STRING");
   if (connectionString) {
+    const parts = parseConnectionStringParts(connectionString);
+    const accountName = parts["AccountName"]?.replace(/\s+/g, "");
+    const accountKey = parts["AccountKey"]?.replace(/\s+/g, "");
+    const endpointSuffix = (parts["EndpointSuffix"] || "core.windows.net").replace(/\s+/g, "");
+    const protocol = (parts["DefaultEndpointsProtocol"] || "https").replace(/\s+/g, "");
+
+    if (accountName && accountKey) {
+      const endpoint = `${protocol}://${accountName}.blob.${endpointSuffix}`;
+      try {
+        const credential = new StorageSharedKeyCredential(accountName, accountKey);
+        return new BlobServiceClient(endpoint, credential);
+      } catch (err) {
+        throw new Error(
+          `Azure client init (${endpoint}) failed: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
+
     try {
       return BlobServiceClient.fromConnectionString(connectionString);
     } catch (err) {
-      throw new Error(`Azure client init failed: ${err instanceof Error ? err.message : String(err)}`);
+      throw new Error(
+        `Azure client init failed (keys: ${Object.keys(parts).join(", ") || "none"}): ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
   }
 
-  const accountName = cleanEnv("AZURE_STORAGE_ACCOUNT_NAME");
-  const accountKey = cleanEnv("AZURE_STORAGE_ACCOUNT_KEY");
+  const accountName = cleanEnv("AZURE_STORAGE_ACCOUNT_NAME")?.replace(/\s+/g, "");
+  const accountKey = cleanEnv("AZURE_STORAGE_ACCOUNT_KEY")?.replace(/\s+/g, "");
   if (accountName && accountKey) {
+    const endpoint = `https://${accountName}.blob.core.windows.net`;
     try {
       const credential = new StorageSharedKeyCredential(accountName, accountKey);
-      return new BlobServiceClient(`https://${accountName}.blob.core.windows.net`, credential);
+      return new BlobServiceClient(endpoint, credential);
     } catch (err) {
-      throw new Error(`Azure client init (${accountName}) failed: ${err instanceof Error ? err.message : String(err)}`);
+      throw new Error(`Azure client init (${endpoint}) failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
