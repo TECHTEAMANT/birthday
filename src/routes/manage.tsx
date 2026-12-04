@@ -1,10 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { type ChangeEvent, type CSSProperties, type FormEvent, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { contentQuery } from "@/lib/celebration";
 import { addWishFn, createUpload, finishUpload } from "@/lib/celebration.functions";
 import ThreeBalloons from "@/components/ThreeBalloons";
+import garlandImg1 from "../../Images/WhatsApp Image 2026-12-04 at 2.02.04 PM.jpeg";
+import garlandImg2 from "../../Images/WhatsApp Image 2026-12-04 at 2.02.04 PM (1).jpeg";
+import garlandImg3 from "../../Images/WhatsApp Image 2026-12-04 at 2.02.04 PM (2).jpeg";
+import garlandImg4 from "../../Images/WhatsApp Image 2026-12-04 at 2.02.04 PM (3).jpeg";
+
+const GARLAND_PHOTOS = [
+  { src: garlandImg1, tilt: -6 },
+  { src: garlandImg2, tilt: 4 },
+  { src: garlandImg3, tilt: -3 },
+  { src: garlandImg4, tilt: 5 },
+];
 
 export const Route = createFileRoute("/manage")({
   head: () => ({
@@ -142,10 +153,28 @@ function ManagePage() {
   return (
     <main className="manage-page">
       <ThreeBalloons restrained />
-      <div className="bunting" aria-hidden="true">
-        {Array.from({ length: 24 }, (_, i) => (
-          <span key={i} />
-        ))}
+      <div className="photo-garland" aria-hidden="true">
+        <svg className="garland-rope" viewBox="0 0 1200 60" preserveAspectRatio="none">
+          <path
+            d="M0,12 Q600,48 1200,12"
+            fill="none"
+            stroke="rgba(216,177,90,0.7)"
+            strokeWidth="3.5"
+            strokeDasharray="7 3"
+          />
+        </svg>
+        <div className="garland-frames">
+          {GARLAND_PHOTOS.map((photo, i) => (
+            <div
+              key={i}
+              className="garland-polaroid"
+              style={{ "--tilt": `${photo.tilt}deg` } as CSSProperties}
+            >
+              <span className="garland-pin" />
+              <img className="garland-photo" src={photo.src} alt="" />
+            </div>
+          ))}
+        </div>
       </div>
       <header className="manage-header">
         <p className="eyebrow">Accountsntax.com</p>
