@@ -12,7 +12,7 @@ html{scroll-snap-type:y proximity}body{min-width:800px}.invitation,.memory,.dedi
 
 /* Birthday aesthetic: balloons float behind content, bunting garland, festive glow */
 .three-balloons{z-index:0!important}
-.display-page>*:not(.three-balloons):not(.bunting),.birthday-home>*:not(.three-balloons):not(.bunting){position:relative;z-index:2!important}
+.display-page>*:not(.three-balloons):not(.bunting),.birthday-home>*:not(.three-balloons):not(.bunting),.manage-page>*:not(.three-balloons):not(.bunting){position:relative;z-index:2!important}
 .birthday-home{position:relative}
 .bunting{position:fixed;top:0;left:0;right:0;height:3.2rem;z-index:3;pointer-events:none;display:flex;justify-content:space-around;background:linear-gradient(transparent 0 .35rem,transparent);}
 .bunting::before{content:"";position:absolute;top:.3rem;left:-2%;right:-2%;height:1.4rem;border-top:2px solid rgba(246,198,197,.55);border-radius:0 0 50% 50%}
@@ -22,16 +22,16 @@ html{scroll-snap-type:y proximity}body{min-width:800px}.invitation,.memory,.dedi
 @keyframes flag-sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 .display-hero h1,.invitation h1,.dedication-line{background:linear-gradient(100deg,#fde2e4,#f6c6c5 35%,#f5c77f 60%,#c6b8e8);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 22px rgba(233,148,160,.35))}
 .birthday-home .three-balloons{z-index:5!important;opacity:.7}
-.display-page .bunting{position:fixed!important;z-index:3!important}
+.display-page .bunting,.manage-page .bunting{position:fixed!important;z-index:3!important}
 
 /* Setup page on phones (Android + iOS) */
-.manage-page{padding-left:max(8vw,env(safe-area-inset-left));padding-right:max(8vw,env(safe-area-inset-right));padding-bottom:max(7vh,env(safe-area-inset-bottom));overflow-x:hidden}
+.manage-page{position:relative;padding-top:max(4.5rem,env(safe-area-inset-top));padding-left:max(8vw,env(safe-area-inset-left));padding-right:max(8vw,env(safe-area-inset-right));padding-bottom:max(7vh,env(safe-area-inset-bottom));overflow-x:hidden}
 .manage-page .wish-form input,.manage-page .wish-form textarea{font-size:16px;min-height:44px;border-radius:.5rem}
 .manage-page .wish-form button,.manage-page .upload-button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 .media-list article span,.manage-wishes p{min-width:0;overflow-wrap:anywhere}
 .media-list button{min-height:44px;padding:0 .5rem;flex-shrink:0}
 @media(max-width:640px){
-  .manage-page{padding-top:max(4vh,env(safe-area-inset-top));padding-left:max(1.1rem,env(safe-area-inset-left));padding-right:max(1.1rem,env(safe-area-inset-right))}
+  .manage-page{padding-top:max(4.5rem,env(safe-area-inset-top));padding-left:max(1.1rem,env(safe-area-inset-left));padding-right:max(1.1rem,env(safe-area-inset-right))}
   .manage-header h1{font-size:clamp(2.2rem,11vw,3.2rem)}
   .manage-header p:not(.eyebrow){font-size:1rem}
   .manage-grid{grid-template-columns:1fr;gap:1.2rem;margin-top:2rem}
@@ -54,9 +54,9 @@ html{scroll-snap-type:y proximity}body{min-width:800px}.invitation,.memory,.dedi
 .display-portrait figcaption{font:600 .72rem var(--modern-sans);letter-spacing:.18em;text-transform:uppercase;color:#7a4a52;text-align:center;padding:.55rem 0 .65rem}
 @media(max-height:900px){.display-page{gap:.75rem;padding:3.4rem 4vw 1.5vh}.display-wish{padding:.7rem 0}.display-wish blockquote{font-size:clamp(1rem,2vw,1.4rem)}.display-media,.display-media img,.display-media video{min-height:0}.display-portrait{margin-bottom:.6rem}.display-portrait img{height:clamp(8rem,33vh,15rem)}.display-hero h1{font-size:clamp(2.4rem,4.6vw,4.4rem)}.display-subtitle{margin-top:.5rem;font-size:clamp(.95rem,1.4vw,1.15rem)}}
 /* Party glow: bunting colors cycle with the balloons */
-.display-page .bunting{animation:party-hue 20s linear infinite}
+.display-page .bunting,.manage-page .bunting{animation:party-hue 20s linear infinite}
 @keyframes party-hue{to{filter:hue-rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.display-page .bunting{animation:none}}
+@media(prefers-reduced-motion:reduce){.display-page .bunting,.manage-page .bunting{animation:none}}
 .display-traits{list-style:none;display:flex;flex-wrap:wrap;gap:.55rem;margin:1.1rem 0 0;padding:0}
 .display-traits li{padding:.4rem .9rem;border:1px solid rgba(246,198,197,.45);border-radius:999px;background:rgba(246,198,197,.08);color:var(--blush);font:600 clamp(.75rem,1vw,.95rem) var(--modern-sans);letter-spacing:.04em}
 .display-party{display:flex;gap:1rem;margin-top:1.1rem;font-size:clamp(1.8rem,3vw,2.8rem)}

@@ -4,14 +4,15 @@ import { type ChangeEvent, type FormEvent, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { contentQuery } from "@/lib/celebration";
 import { addWishFn, createUpload, finishUpload } from "@/lib/celebration.functions";
+import ThreeBalloons from "@/components/ThreeBalloons";
 
 export const Route = createFileRoute("/manage")({
   head: () => ({
     meta: [
-      { title: "Celebration setup | Accountsntax.com" },
-      { name: "description", content: "Upload media and add wishes for Sakshi's birthday presentation." },
-      { property: "og:title", content: "Celebration setup | Accountsntax.com" },
-      { property: "og:description", content: "Upload media and add wishes for Sakshi's birthday presentation." },
+      { title: "Sakshi's Birthday | Accountsntax.com" },
+      { name: "description", content: "Upload media and add wishes for Sakshi's birthday celebration." },
+      { property: "og:title", content: "Sakshi's Birthday | Accountsntax.com" },
+      { property: "og:description", content: "Upload media and add wishes for Sakshi's birthday celebration." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -140,9 +141,15 @@ function ManagePage() {
 
   return (
     <main className="manage-page">
+      <ThreeBalloons restrained />
+      <div className="bunting" aria-hidden="true">
+        {Array.from({ length: 24 }, (_, i) => (
+          <span key={i} />
+        ))}
+      </div>
       <header className="manage-header">
         <p className="eyebrow">Accountsntax.com</p>
-        <h1>Birthday celebration setup</h1>
+        <h1>Sakshi&apos;s Birthday</h1>
       </header>
       <section className="manage-grid">
         <div className="manage-card">
