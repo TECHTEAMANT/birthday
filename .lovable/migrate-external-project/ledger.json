@@ -1,0 +1,10 @@
+[
+ {"capability":"code","source":"Next.js 14 app (/, /manage, /display)","outcome":"migrate","status":"done","next_action":"none"},
+ {"capability":"styles/assets","source":"app/*.css, public/demo","outcome":"migrate","status":"done","next_action":"none"},
+ {"capability":"schema","source":"localStorage content (media, wishes)","outcome":"migrate to Cloud tables","status":"done","next_action":"none"},
+ {"capability":"records","source":"browser localStorage only","outcome":"none exported; demo content shown when empty","status":"accepted","next_action":"none"},
+ {"capability":"file storage","source":"data URLs in localStorage","outcome":"Cloud private bucket with signed URLs","status":"done","next_action":"none"},
+ {"capability":"auth","source":"none","outcome":"none needed","status":"accepted","next_action":"optional manage passcode"},
+ {"capability":"legacy static site","source":"index.html, js/, css/site.css, serve.py","outcome":"reference material per PLAN.md, not migrated","status":"accepted","next_action":"none"},
+ {"capability":"verification","source":"-","outcome":"browser check: wish + upload + projector display","status":"verified","next_action":"none"}
+]

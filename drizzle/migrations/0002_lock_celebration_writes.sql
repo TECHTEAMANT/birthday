@@ -1,0 +1,11 @@
+DROP POLICY IF EXISTS "wishes read" ON public.wishes;
+DROP POLICY IF EXISTS "wishes insert" ON public.wishes;
+DROP POLICY IF EXISTS "wishes delete" ON public.wishes;
+DROP POLICY IF EXISTS "media read" ON public.media;
+DROP POLICY IF EXISTS "media insert" ON public.media;
+DROP POLICY IF EXISTS "media delete" ON public.media;
+REVOKE ALL ON public.wishes FROM anon, authenticated;
+REVOKE ALL ON public.media FROM anon, authenticated;
+DROP POLICY IF EXISTS "celebration media upload" ON storage.objects;
+DROP POLICY IF EXISTS "celebration media remove" ON storage.objects;
+DROP POLICY IF EXISTS "celebration media read" ON storage.objects;

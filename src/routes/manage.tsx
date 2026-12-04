@@ -1,0 +1,73 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type ChangeEvent, type FormEvent, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { contentQuery, type MediaItem } from "@/lib/celebration";
+import { addWishFn, createUpload, finishUpload, removeMediaFn } from "@/lib/celebration.functions";
+
+export const Route = createFileRoute("/manage")({
+  head: () => ({
+    meta: [
+      { title: "Celebration setup | Accountsntax.com" },
+      { name: "description", content: "Upload media and add wishes for Sakshi's birthday presentation." },
+      { property: "og:title", content: "Celebration setup | Accountsntax.com" },
+      { property: "og:description", content: "Upload media and add wishes for Sakshi's birthday presentation." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: ManagePage,
+});
+
+function ManagePage() {
+  const qc = useQueryClient();
+  const { data } = useQuery(contentQuery);
+  const content = data ?? { media: [], wishes: [] };
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const saveWish = useServerFn(addWishFn);
+  const startUpload = useServerFn(createUpload);
+  const endUpload = useServerFn(finishUpload);
+  const deleteMedia = useServerFn(removeMediaFn);
+  const refresh = () => qc.invalidateQueries({ queryKey: contentQuery.queryKey });
+
+  async function onMedia(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files || []).filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/"));
+    setBusy(true); setError("");
+    try {
+      for (const f of files) {
+        const { path, uploadUrl } = await startUpload({ data: { name: f.name.slice(0, 300), contentType: f.type } });
+        const up = await fetch(uploadUrl, {
+          method: "PUT",
+          headers: {
+            "x-ms-blob-type": "BlockBlob",
+            "Content-Type": f.type,
+          },
+          body: f,
+        });
+        if (!up.ok) throw new Error(`Upload failed (${up.status})`);
+        await endUpload({ data: { path, name: f.name.slice(0, 300), type: f.type.startsWith("video/") ? "video" : "image" } });
+      }
+    } catch { setError("Some files could not be uploaded. Please try again."); }
+    setBusy(false); event.target.value = ""; refresh();
+  }
+
+  async function onWish(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!name.trim() || !message.trim()) return;
+    setError("");
+    try { await saveWish({ data: { name: name.trim(), message: message.trim() } }); setName(""); setMessage(""); } catch { setError("The wish could not be saved. Please try again."); }
+    refresh();
+  }
+
+  async function onRemove(item: MediaItem) {
+    try { await deleteMedia({ data: { id: item.id } }); } catch { setError("That item could not be removed."); }
+    refresh();
+  }
+
+  return <main className="manage-page"><header className="manage-header"><p className="eyebrow">Accountsntax.com</p><h1>Birthday celebration setup</h1><p>Upload the presentation media and collect wishes here. Open <Link to="/display" target="_blank" rel="noreferrer">/display</Link> on the projector.</p></header>
+    <section className="manage-grid"><div className="manage-card"><h2>Images and videos</h2><p className="manage-hint">The projector will show one item at a time. Images and videos are accepted.</p><label className="upload-button">{busy ? "Uploading files…" : "Choose media"}<input type="file" accept="image/*,video/*" multiple onChange={onMedia} disabled={busy} /></label><div className="media-list">{content.media.map((item) => <article key={item.id}><span>{item.type === "video" ? "Video" : "Image"}: {item.name}</span><button type="button" onClick={() => onRemove(item)}>Remove</button></article>)}</div></div><div className="manage-card"><h2>Add a wish</h2><form className="wish-form" onSubmit={onWish}><label>Name<input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} required /></label><label>Birthday wish<textarea value={message} maxLength={2000} onChange={(e) => setMessage(e.target.value)} rows={5} required /></label><button type="submit">Publish wish</button></form><div className="manage-wishes">{content.wishes.map((wish) => <p key={wish.id}><strong>{wish.name}</strong>: {wish.message}</p>)}</div></div></section>{error && <p className="storage-warning" role="alert">{error}</p>}<p className="storage-warning">Saved online: the projector page picks up changes from any device within a few seconds.</p></main>;
+}
