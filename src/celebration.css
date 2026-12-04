@@ -94,10 +94,10 @@ html{scroll-snap-type:y proximity}body{min-width:800px}.invitation,.memory,.dedi
 .placeholder-hint{color:var(--gold);font:.9rem var(--modern-sans)}
 .wish-marquee{overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .wish-run{display:flex;width:max-content;animation:wish-run 40s linear infinite}
-.wish-group{display:flex;align-items:baseline;gap:3.2rem;padding-right:3.2rem}
-.wish-group span{display:inline-flex;align-items:baseline;gap:.9rem}
+.wish-group{display:flex;align-items:center;gap:3.2rem;padding-right:3.2rem}
+.wish-group span{display:inline-flex;flex-direction:column;align-items:center;gap:.25rem}
 .wish-group em{color:var(--ink);font:italic clamp(1.15rem,2.1vw,1.9rem)/1.35 var(--modern-display)}
-.wish-group b{color:var(--gold);font:600 clamp(.7rem,1vw,.9rem) var(--modern-sans);letter-spacing:.14em;text-transform:uppercase}
+.wish-group b{color:var(--gold);font:600 clamp(.62rem,.85vw,.78rem) var(--modern-sans);letter-spacing:.12em;text-transform:uppercase;opacity:.9}
 @keyframes wish-run{to{transform:translateX(-50%)}}
 .display-ticker{grid-column:1/-1;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .ticker-track{display:inline-flex;gap:3rem;animation:ticker 40s linear infinite;color:var(--dim);font:.95rem var(--modern-sans)}
