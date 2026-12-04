@@ -26,14 +26,14 @@ html{scroll-snap-type:y proximity}body{min-width:800px}.invitation,.memory,.dedi
 
 /* Setup page on phones (Android + iOS) */
 .manage-page{position:relative;padding-top:max(1.5rem,env(safe-area-inset-top));padding-left:max(8vw,env(safe-area-inset-left));padding-right:max(8vw,env(safe-area-inset-right));padding-bottom:max(7vh,env(safe-area-inset-bottom));overflow-x:hidden}
-.photo-garland{position:relative;width:100%;max-width:56rem;margin:0 auto 1.4rem;height:clamp(5.2rem,18vw,7.4rem);pointer-events:none}
+.photo-garland{position:relative;width:100%;max-width:56rem;margin:0 auto 1.6rem;height:clamp(7.4rem,28vw,11.6rem);pointer-events:none}
 .garland-rope{position:absolute;top:0;left:-8vw;width:calc(100% + 16vw);height:3.6rem;overflow:visible}
-.garland-frames{position:relative;display:flex;justify-content:space-around;align-items:flex-start;padding-top:.95rem}
-.garland-polaroid{position:relative;width:clamp(3.6rem,17vw,6.2rem);aspect-ratio:4/4.8;padding:.28rem .28rem .7rem;background:#f7f1eb;border-radius:2px;box-shadow:0 8px 18px rgba(0,0,0,.48);transform:rotate(var(--tilt,0deg));transform-origin:top center;animation:garland-sway 4s ease-in-out infinite}
+.garland-frames{position:relative;display:flex;justify-content:space-around;align-items:flex-start;padding-top:.95rem;gap:.4rem}
+.garland-polaroid{position:relative;width:clamp(4.6rem,20vw,8.4rem);aspect-ratio:3/4;padding:.3rem .3rem .85rem;background:#f7f1eb;border-radius:3px;box-shadow:0 8px 18px rgba(0,0,0,.48);transform:rotate(var(--tilt,0deg));transform-origin:top center;animation:garland-sway 4s ease-in-out infinite;will-change:transform}
 .garland-polaroid:nth-child(2),.garland-polaroid:nth-child(3){margin-top:.65rem;animation-delay:-1.4s}
 .garland-polaroid:nth-child(4){animation-delay:-2.4s}
 .garland-pin{position:absolute;top:-.72rem;left:50%;transform:translateX(-50%);width:.46rem;height:1.1rem;background:linear-gradient(180deg,#e7c180,#bd8a42);border-radius:2px;box-shadow:0 2px 5px rgba(0,0,0,.45)}
-.garland-photo{display:block;width:100%;height:100%;object-fit:cover;border:1px solid rgba(0,0,0,.15)}
+.garland-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;border:1px solid rgba(0,0,0,.15)}
 @keyframes garland-sway{0%,100%{transform:rotate(var(--tilt,0deg))}50%{transform:rotate(calc(var(--tilt,0deg) + 2deg))}}
 .manage-page .wish-form input,.manage-page .wish-form textarea{font-size:16px;min-height:44px;border-radius:.5rem}
 .manage-page .wish-form button,.manage-page .upload-button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
