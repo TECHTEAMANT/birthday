@@ -3,6 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { contentQuery, demoContent } from "@/lib/celebration";
 import ThreeBalloons from "@/components/ThreeBalloons";
+import brandLogo from "../../logo/logo776x120.png";
+
+const SLIDE_ANIMS = [
+  "slide-anim-dissolve",
+  "slide-anim-flip",
+  "slide-anim-glide",
+  "slide-anim-drop",
+] as const;
 
 export const Route = createFileRoute("/display")({
   head: () => ({
@@ -23,6 +31,7 @@ function DisplayPage() {
   const empty = data && data.media.length === 0 && data.wishes.length === 0;
   const content = data ? (empty ? demoContent : data) : { media: [], wishes: [] };
   const [active, setActive] = useState(0);
+  const [animIdx, setAnimIdx] = useState(0);
   const [brokenIds, setBrokenIds] = useState<Set<string>>(() => new Set());
   const known = useRef<Set<string>>(new Set());
   const visibleMedia = content.media.filter((m) => !brokenIds.has(m.id));
@@ -43,7 +52,13 @@ function DisplayPage() {
 
   useEffect(() => {
     if (visibleMedia.length < 2) return;
-    const t = window.setInterval(() => setActive((c) => (c + 1) % visibleMedia.length), 3000);
+    const t = window.setInterval(() => {
+      setActive((c) => (c + 1) % visibleMedia.length);
+      setAnimIdx((prev) => {
+        const next = Math.floor(Math.random() * (SLIDE_ANIMS.length - 1));
+        return next >= prev ? next + 1 : next;
+      });
+    }, 3000);
     return () => window.clearInterval(t);
   }, [visibleMedia.length]);
 
@@ -61,5 +76,5 @@ function DisplayPage() {
     28,
     Math.round(content.wishes.reduce((s, w) => s + w.message.length + w.name.length + 8, 0) * 0.26),
   );
-  return <main className="display-page"><ThreeBalloons restrained /><div className="bunting" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} />)}</div><div className="display-brand">Accountsntax.com presents</div><section className="display-hero"><p className="eyebrow">Accountsntax.com</p><h1>Happy Birthday,<br />Sakshi Garg!</h1><p className="display-subtitle">Celebrating vision, leadership, and you.</p><ul className="display-traits" aria-label="Celebrating"><li>✨ Visionary</li><li>💖 Kind heart</li><li>🌟 Inspiring leader</li><li>🎯 Driven</li></ul><p className="display-note">Today we celebrate the person who makes every day at Accountsntax.com brighter. Here’s to another year of joy, growth and big wins!</p></section><section className="display-media" aria-label="Birthday slideshow">{item ? <div className="smart-frame" key={item.id}>{item.type === "video" ? <><video className="smart-blur" src={item.src} autoPlay muted loop playsInline aria-hidden="true" /><video className="smart-main" src={item.src} autoPlay muted loop playsInline onError={() => markBroken(item.id)} /></> : <><img className="smart-blur" src={item.src} alt="" aria-hidden="true" /><img className="smart-main kenburns" src={item.src} alt={`Birthday memory ${active + 1}`} onError={() => markBroken(item.id)} /></>}</div> : <div className="media-placeholder"><div className="placeholder-polaroid"><span>🎈</span><p>Memories coming soon</p></div><p className="placeholder-hint">Photos and videos shared for Sakshi will appear here</p></div>}</section>{content.wishes.length > 0 && <section className="display-wish" aria-label="Wishes for Sakshi"><div className="wish-marquee"><div className="wish-run" style={content.wishes.length === 1 ? { animation: "none", margin: "0 auto" } : { animationDuration: `${runSeconds}s` }}><div className="wish-group" style={content.wishes.length === 1 ? { paddingRight: 0 } : undefined}>{content.wishes.map((w) => <span key={w.id}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>{content.wishes.length > 1 && <div className="wish-group" aria-hidden="true">{content.wishes.map((w) => <span key={`b-${w.id}`}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>}</div></div></section>}<footer className="display-footer">With warm wishes from the Accountsntax.com team</footer></main>;
+  return <main className="display-page"><ThreeBalloons restrained /><div className="bunting" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} />)}</div><div className="display-brand"><img className="display-logo" src={brandLogo} alt="Accountsntax.com" /></div><section className="display-hero"><h1>Happy Birthday,<br />Sakshi Garg!</h1><p className="display-subtitle">Celebrating vision, leadership, and you.</p><ul className="display-traits" aria-label="Celebrating"><li>✨ Visionary</li><li>💖 Kind heart</li><li>🌟 Inspiring leader</li><li>🎯 Goal-driven</li></ul><p className="display-note">Today we celebrate the person who makes every day at Accountsntax brighter. Here’s to another year of joy, growth and big wins!</p></section><section className="display-media" aria-label="Birthday slideshow">{item ? <div className={`smart-frame ${SLIDE_ANIMS[animIdx]}`} key={item.id}>{item.type === "video" ? <><video className="smart-blur" src={item.src} autoPlay muted loop playsInline aria-hidden="true" /><video className="smart-main" src={item.src} autoPlay muted loop playsInline onError={() => markBroken(item.id)} /></> : <><img className="smart-blur" src={item.src} alt="" aria-hidden="true" /><img className="smart-main kenburns" src={item.src} alt={`Birthday memory ${active + 1}`} onError={() => markBroken(item.id)} /></>}</div> : <div className="media-placeholder"><div className="placeholder-polaroid"><span>🎈</span><p>Memories coming soon</p></div><p className="placeholder-hint">Photos and videos shared for Sakshi will appear here</p></div>}</section>{content.wishes.length > 0 && <section className="display-wish" aria-label="Wishes for Sakshi"><div className="wish-marquee"><div className="wish-run" style={content.wishes.length === 1 ? { animation: "none", margin: "0 auto" } : { animationDuration: `${runSeconds}s` }}><div className="wish-group" style={content.wishes.length === 1 ? { paddingRight: 0 } : undefined}>{content.wishes.map((w) => <span key={w.id}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>{content.wishes.length > 1 && <div className="wish-group" aria-hidden="true">{content.wishes.map((w) => <span key={`b-${w.id}`}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>}</div></div></section>}<footer className="display-footer">With warm wishes from the Accountsntax.com team</footer></main>;
 }

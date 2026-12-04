@@ -107,6 +107,8 @@ html{scroll-snap-type:y proximity}body{min-width:800px}.invitation,.memory,.dedi
 .display-page .three-balloons{z-index:40!important;opacity:.65;mask-image:none}
 @media(prefers-reduced-motion:reduce){.kenburns,.display-progress,.slide-anim-dissolve,.slide-anim-flip,.slide-anim-glide,.slide-anim-drop{animation:none}}
 .display-media{perspective:1200px}
+.display-brand{display:flex;align-items:center}
+.display-logo{display:block;height:clamp(1.9rem,4.5vh,2.9rem);width:auto;max-width:100%;object-fit:contain}
 .slide-anim-dissolve{animation:slide-dissolve .42s cubic-bezier(.22,1,.36,1) both}
 .slide-anim-flip{animation:slide-flip .45s cubic-bezier(.22,1,.36,1) both;transform-origin:center center}
 .slide-anim-glide{animation:slide-glide .38s cubic-bezier(.22,1,.36,1) both}
