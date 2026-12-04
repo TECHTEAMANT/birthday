@@ -35,14 +35,30 @@ function ManagePage() {
   const endUpload = useServerFn(finishUpload);
   const refresh = () => qc.invalidateQueries({ queryKey: contentQuery.queryKey });
 
+  async function prepareFile(file: File): Promise<File> {
+    const isHeic = /image\/(heic|heif)/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+    if (!isHeic) return file;
+    const { default: heic2any } = await import("heic2any");
+    const converted = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+    const blob = Array.isArray(converted) ? converted[0] : converted;
+    if (!blob) throw new Error("Could not convert HEIC image");
+    const jpegName = /\.(heic|heif)$/i.test(file.name)
+      ? file.name.replace(/\.(heic|heif)$/i, ".jpg")
+      : `${file.name}.jpg`;
+    return new File([blob], jpegName, { type: "image/jpeg" });
+  }
+
   async function onMedia(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files || []).filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/"));
+    const files = Array.from(event.target.files || []).filter(
+      (f) => f.type.startsWith("image/") || f.type.startsWith("video/") || /\.(heic|heif)$/i.test(f.name),
+    );
     if (!files.length) return;
     setBusy(true);
     setError("");
     setMediaThanks("");
     try {
-      for (const f of files) {
+      for (const rawFile of files) {
+        const f = await prepareFile(rawFile);
         const { path, uploadUrl } = await startUpload({ data: { name: f.name.slice(0, 300), contentType: f.type } });
         if (!uploadUrl || !/^https?:\/\//i.test(uploadUrl)) {
           throw new Error(`Invalid uploadUrl from server: ${String(uploadUrl)}`);
