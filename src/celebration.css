@@ -105,6 +105,7 @@ html{scroll-snap-type:y proximity}body{min-width:800px}.invitation,.memory,.dedi
 @keyframes ticker{to{transform:translateX(-50%)}}
 /* Sparse foreground decorations float across the whole display. */
 .display-page .three-balloons{z-index:40!important;opacity:.65;mask-image:none}
+@media(max-width:900px){.display-wish{width:100%;max-width:100%;align-self:stretch}.wish-marquee{width:100%}}
 @media(prefers-reduced-motion:reduce){.kenburns,.display-progress,.slide-anim-dissolve,.slide-anim-flip,.slide-anim-glide,.slide-anim-drop{animation:none}}
 .display-media{perspective:1200px}
 .display-brand{display:flex;align-items:center}
