@@ -40,6 +40,9 @@ function ManagePage() {
     try {
       for (const f of files) {
         const { path, uploadUrl } = await startUpload({ data: { name: f.name.slice(0, 300), contentType: f.type } });
+        if (!uploadUrl || !/^https?:\/\//i.test(uploadUrl)) {
+          throw new Error(`Invalid uploadUrl from server: ${String(uploadUrl)}`);
+        }
         const up = await fetch(uploadUrl, {
           method: "PUT",
           headers: {
@@ -48,7 +51,7 @@ function ManagePage() {
           },
           body: f,
         });
-        if (!up.ok) throw new Error(`Upload failed (${up.status})`);
+        if (!up.ok) throw new Error(`Azure upload failed (${up.status})`);
         await endUpload({ data: { path, name: f.name.slice(0, 300), type: f.type.startsWith("video/") ? "video" : "image" } });
       }
     } catch (err) {

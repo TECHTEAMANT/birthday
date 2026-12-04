@@ -15,14 +15,20 @@ type StorageContext = {
 
 let storagePromise: Promise<StorageContext> | undefined;
 
+function cleanEnv(name: string): string | undefined {
+  const raw = process.env[name]?.trim();
+  if (!raw) return undefined;
+  return raw.replace(/^["']|["']$/g, "").trim() || undefined;
+}
+
 function createBlobServiceClient(): BlobServiceClient {
-  const connectionString = process.env["AZURE_STORAGE_CONNECTION_STRING"]?.trim();
+  const connectionString = cleanEnv("AZURE_STORAGE_CONNECTION_STRING");
   if (connectionString) {
     return BlobServiceClient.fromConnectionString(connectionString);
   }
 
-  const accountName = process.env["AZURE_STORAGE_ACCOUNT_NAME"]?.trim();
-  const accountKey = process.env["AZURE_STORAGE_ACCOUNT_KEY"]?.trim();
+  const accountName = cleanEnv("AZURE_STORAGE_ACCOUNT_NAME");
+  const accountKey = cleanEnv("AZURE_STORAGE_ACCOUNT_KEY");
   if (accountName && accountKey) {
     const credential = new StorageSharedKeyCredential(accountName, accountKey);
     return new BlobServiceClient(`https://${accountName}.blob.core.windows.net`, credential);
