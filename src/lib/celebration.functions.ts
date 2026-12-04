@@ -6,6 +6,7 @@ import {
   deleteJsonBlob,
   deleteMediaBlob,
   listJsonBlobs,
+  listMediaBlobNames,
   putJsonBlob,
   readJsonBlob,
 } from "./celebration.server";
@@ -26,18 +27,20 @@ type WishRecord = {
 };
 
 export const getContent = createServerFn({ method: "GET" }).handler(async () => {
-  const [mediaRows, wishRows] = await Promise.all([
+  const [mediaRows, wishRows, existingMedia] = await Promise.all([
     listJsonBlobs<MediaRecord>("media/"),
     listJsonBlobs<WishRecord>("wishes/"),
+    listMediaBlobNames(),
   ]);
 
-  mediaRows.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const validMedia = mediaRows.filter((r) => existingMedia.has(r.path));
+  validMedia.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   wishRows.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
-  const signedUrls = await Promise.all(mediaRows.map((row) => createReadSasUrl(row.path)));
+  const signedUrls = await Promise.all(validMedia.map((row) => createReadSasUrl(row.path)));
 
   return {
-    media: mediaRows.map((r, i) => ({
+    media: validMedia.map((r, i) => ({
       id: r.id,
       type: (r.type === "video" ? "video" : "image") as "image" | "video",
       path: r.path,

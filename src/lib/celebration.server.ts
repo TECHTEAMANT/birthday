@@ -143,6 +143,15 @@ export async function deleteMediaBlob(blobName: string): Promise<void> {
   await mediaContainer.getBlockBlobClient(blobName).deleteIfExists();
 }
 
+export async function listMediaBlobNames(): Promise<Set<string>> {
+  const { mediaContainer } = await getStorage();
+  const names = new Set<string>();
+  for await (const blob of mediaContainer.listBlobsFlat()) {
+    names.add(blob.name);
+  }
+  return names;
+}
+
 export async function listJsonBlobs<T>(prefix: string): Promise<T[]> {
   const { dataContainer } = await getStorage();
   const names: string[] = [];
