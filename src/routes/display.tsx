@@ -39,6 +39,15 @@ function DisplayPage() {
     return () => window.clearInterval(t);
   }, [content.media.length]);
 
+  useEffect(() => {
+    for (const m of content.media) {
+      if (m.type === "image" && m.src) {
+        const img = new Image();
+        img.src = m.src;
+      }
+    }
+  }, [content.media]);
+
   const item = content.media[active];
   const runSeconds = Math.max(
     28,

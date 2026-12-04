@@ -36,16 +36,49 @@ function ManagePage() {
   const refresh = () => qc.invalidateQueries({ queryKey: contentQuery.queryKey });
 
   async function prepareFile(file: File): Promise<File> {
+    if (file.type.startsWith("video/") || file.type === "image/gif") return file;
+
+    let working: File = file;
     const isHeic = /image\/(heic|heif)/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
-    if (!isHeic) return file;
-    const { default: heic2any } = await import("heic2any");
-    const converted = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
-    const blob = Array.isArray(converted) ? converted[0] : converted;
-    if (!blob) throw new Error("Could not convert HEIC image");
-    const jpegName = /\.(heic|heif)$/i.test(file.name)
-      ? file.name.replace(/\.(heic|heif)$/i, ".jpg")
-      : `${file.name}.jpg`;
-    return new File([blob], jpegName, { type: "image/jpeg" });
+    if (isHeic) {
+      const { default: heic2any } = await import("heic2any");
+      const converted = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+      const blob = Array.isArray(converted) ? converted[0] : converted;
+      if (!blob) throw new Error("Could not convert HEIC image");
+      const jpegName = /\.(heic|heif)$/i.test(file.name)
+        ? file.name.replace(/\.(heic|heif)$/i, ".jpg")
+        : `${file.name}.jpg`;
+      working = new File([blob], jpegName, { type: "image/jpeg" });
+    }
+
+    // Resize/compress large photos to max 1920px JPEG for fast projector loading
+    try {
+      const bitmap = await createImageBitmap(working);
+      const maxDim = 1920;
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      if (scale === 1 && working.size <= 600_000) {
+        bitmap.close();
+        return working;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        bitmap.close();
+        return working;
+      }
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const compressed = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", 0.85),
+      );
+      if (!compressed || compressed.size >= working.size) return working;
+      const jpgName = working.name.replace(/\.[a-z0-9]+$/i, "") + ".jpg";
+      return new File([compressed], jpgName, { type: "image/jpeg" });
+    } catch {
+      return working;
+    }
   }
 
   async function onMedia(event: ChangeEvent<HTMLInputElement>) {
