@@ -24,14 +24,22 @@ function cleanEnv(name: string): string | undefined {
 function createBlobServiceClient(): BlobServiceClient {
   const connectionString = cleanEnv("AZURE_STORAGE_CONNECTION_STRING");
   if (connectionString) {
-    return BlobServiceClient.fromConnectionString(connectionString);
+    try {
+      return BlobServiceClient.fromConnectionString(connectionString);
+    } catch (err) {
+      throw new Error(`Azure client init failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   const accountName = cleanEnv("AZURE_STORAGE_ACCOUNT_NAME");
   const accountKey = cleanEnv("AZURE_STORAGE_ACCOUNT_KEY");
   if (accountName && accountKey) {
-    const credential = new StorageSharedKeyCredential(accountName, accountKey);
-    return new BlobServiceClient(`https://${accountName}.blob.core.windows.net`, credential);
+    try {
+      const credential = new StorageSharedKeyCredential(accountName, accountKey);
+      return new BlobServiceClient(`https://${accountName}.blob.core.windows.net`, credential);
+    } catch (err) {
+      throw new Error(`Azure client init (${accountName}) failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   throw new Error(
@@ -42,16 +50,19 @@ function createBlobServiceClient(): BlobServiceClient {
 async function initStorage(): Promise<StorageContext> {
   const serviceClient = createBlobServiceClient();
   const mediaContainerName =
-    process.env["AZURE_STORAGE_MEDIA_CONTAINER"]?.trim() ||
-    process.env["AZURE_STORAGE_CONTAINER_NAME"]?.trim() ||
+    cleanEnv("AZURE_STORAGE_MEDIA_CONTAINER") ||
+    cleanEnv("AZURE_STORAGE_CONTAINER_NAME") ||
     DEFAULT_MEDIA_CONTAINER;
-  const dataContainerName =
-    process.env["AZURE_STORAGE_DATA_CONTAINER"]?.trim() || DEFAULT_DATA_CONTAINER;
+  const dataContainerName = cleanEnv("AZURE_STORAGE_DATA_CONTAINER") || DEFAULT_DATA_CONTAINER;
 
   const mediaContainer = serviceClient.getContainerClient(mediaContainerName);
   const dataContainer = serviceClient.getContainerClient(dataContainerName);
 
-  await Promise.all([mediaContainer.createIfNotExists(), dataContainer.createIfNotExists()]);
+  try {
+    await Promise.all([mediaContainer.createIfNotExists(), dataContainer.createIfNotExists()]);
+  } catch (err) {
+    throw new Error(`Azure container init (${mediaContainer.url}) failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
 
   return { mediaContainer, dataContainer };
 }
@@ -78,10 +89,14 @@ export async function createReadSasUrl(blobName: string, expiresInSeconds = 60 *
 export async function createUploadSasUrl(blobName: string, expiresInSeconds = 60 * 15): Promise<string> {
   const { mediaContainer } = await getStorage();
   const blobClient = mediaContainer.getBlockBlobClient(blobName);
-  return blobClient.generateSasUrl({
-    permissions: BlobSASPermissions.parse("cw"),
-    expiresOn: new Date(Date.now() + expiresInSeconds * 1000),
-  });
+  try {
+    return await blobClient.generateSasUrl({
+      permissions: BlobSASPermissions.parse("cw"),
+      expiresOn: new Date(Date.now() + expiresInSeconds * 1000),
+    });
+  } catch (err) {
+    throw new Error(`Azure SAS generation (${blobClient.url}) failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
 }
 
 export async function deleteMediaBlob(blobName: string): Promise<void> {
