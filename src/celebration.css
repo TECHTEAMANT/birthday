@@ -105,6 +105,15 @@ html{scroll-snap-type:y proximity}body{min-width:800px}.invitation,.memory,.dedi
 @keyframes ticker{to{transform:translateX(-50%)}}
 /* Sparse foreground decorations float across the whole display. */
 .display-page .three-balloons{z-index:40!important;opacity:.65;mask-image:none}
-@media(prefers-reduced-motion:reduce){.kenburns,.display-progress{animation:none}}
+@media(prefers-reduced-motion:reduce){.kenburns,.display-progress,.slide-anim-dissolve,.slide-anim-flip,.slide-anim-glide,.slide-anim-drop{animation:none}}
+.display-media{perspective:1200px}
+.slide-anim-dissolve{animation:slide-dissolve .42s cubic-bezier(.22,1,.36,1) both}
+.slide-anim-flip{animation:slide-flip .45s cubic-bezier(.22,1,.36,1) both;transform-origin:center center}
+.slide-anim-glide{animation:slide-glide .38s cubic-bezier(.22,1,.36,1) both}
+.slide-anim-drop{animation:slide-drop .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes slide-dissolve{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}
+@keyframes slide-flip{from{opacity:0;transform:rotateY(-75deg) scale(.94)}to{opacity:1;transform:rotateY(0deg) scale(1)}}
+@keyframes slide-glide{from{opacity:0;transform:translateX(12%) scale(.98)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes slide-drop{from{opacity:0;transform:translateY(-8%) rotate(-2.5deg) scale(1.04)}to{opacity:1;transform:translateY(0) rotate(0deg) scale(1)}}
 /* Compact screens: shrink the wish balloon and the empty-state frame so the footer stays visible */
 @media(max-height:900px){.wish-run{animation-duration:34s}.wish-group em{font-size:clamp(1rem,1.7vw,1.35rem)}.wish-group{gap:2.2rem;padding-right:2.2rem}.media-placeholder{gap:.7rem;padding:.9rem;margin:.7rem;min-height:0}.placeholder-polaroid{width:min(8.5rem,45%)}.placeholder-polaroid span{font-size:2.2rem}.placeholder-polaroid p{padding:.4rem 0;font-size:.7rem}.placeholder-hint{font-size:.75rem}.display-wish{padding:.8rem 0}}@media(max-height:760px){.display-footer{display:none}.display-page{gap:.5rem}.display-ticker{display:none}.display-note{display:none}}
