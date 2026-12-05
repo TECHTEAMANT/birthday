@@ -33,6 +33,8 @@ function DisplayPage() {
   const [active, setActive] = useState(0);
   const [animIdx, setAnimIdx] = useState(0);
   const [brokenIds, setBrokenIds] = useState<Set<string>>(() => new Set());
+  const [soundBlocked, setSoundBlocked] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const known = useRef<Set<string>>(new Set());
   const visibleMedia = content.media.filter((m) => !brokenIds.has(m.id));
   const markBroken = (id: string) =>
@@ -43,6 +45,15 @@ function DisplayPage() {
       return next;
     });
 
+  const advanceSlide = () => {
+    if (visibleMedia.length < 2) return;
+    setActive((c) => (c + 1) % visibleMedia.length);
+    setAnimIdx((prev) => {
+      const next = Math.floor(Math.random() * (SLIDE_ANIMS.length - 1));
+      return next >= prev ? next + 1 : next;
+    });
+  };
+
   useEffect(() => {
     const newIndex = visibleMedia.findIndex((m) => !known.current.has(m.id));
     if (newIndex >= 0 && known.current.size > 0) setActive(newIndex);
@@ -50,17 +61,38 @@ function DisplayPage() {
     known.current = new Set(visibleMedia.map((m) => m.id));
   }, [visibleMedia.length, content.media]);
 
+  const item = visibleMedia[active];
+
   useEffect(() => {
-    if (visibleMedia.length < 2) return;
-    const t = window.setInterval(() => {
-      setActive((c) => (c + 1) % visibleMedia.length);
-      setAnimIdx((prev) => {
-        const next = Math.floor(Math.random() * (SLIDE_ANIMS.length - 1));
-        return next >= prev ? next + 1 : next;
-      });
-    }, 3000);
-    return () => window.clearInterval(t);
-  }, [visibleMedia.length]);
+    if (visibleMedia.length < 2 || item?.type === "video") return;
+    const t = window.setTimeout(advanceSlide, 3000);
+    return () => window.clearTimeout(t);
+  }, [active, visibleMedia.length, item?.id, item?.type]);
+
+  useEffect(() => {
+    if (item?.type !== "video") {
+      setSoundBlocked(false);
+      return;
+    }
+    const el = videoRef.current;
+    if (!el) return;
+    let cancelled = false;
+    el.muted = false;
+    el.play().then(
+      () => {
+        if (!cancelled) setSoundBlocked(false);
+      },
+      () => {
+        if (cancelled) return;
+        el.muted = true;
+        setSoundBlocked(true);
+        void el.play().catch(() => {});
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [item?.id, item?.type]);
 
   useEffect(() => {
     for (const m of visibleMedia) {
@@ -70,11 +102,9 @@ function DisplayPage() {
       }
     }
   }, [content.media]);
-
-  const item = visibleMedia[active];
   const runSeconds = Math.max(
     28,
     Math.round(content.wishes.reduce((s, w) => s + w.message.length + w.name.length + 8, 0) * 0.26),
   );
-  return <main className="display-page"><ThreeBalloons restrained /><div className="bunting" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} />)}</div><div className="display-brand"><img className="display-logo" src={brandLogo} alt="Accountsntax.com" /></div><section className="display-hero"><h1>Happy Birthday,<br />Sakshi Garg!</h1><p className="display-subtitle">Celebrating vision, leadership, and you.</p><ul className="display-traits" aria-label="Celebrating"><li>✨ Visionary</li><li>💖 Kind heart</li><li>🌟 Inspiring leader</li><li>🎯 Goal-driven</li></ul><p className="display-note">Today we celebrate the person who makes every day at Accountsntax brighter. Here’s to another year of joy, growth and big wins!</p></section><section className="display-media" aria-label="Birthday slideshow">{item ? <div className={`smart-frame ${SLIDE_ANIMS[animIdx]}`} key={item.id}>{item.type === "video" ? <><video className="smart-blur" src={item.src} autoPlay muted loop playsInline aria-hidden="true" /><video className="smart-main" src={item.src} autoPlay muted loop playsInline onError={() => markBroken(item.id)} /></> : <><img className="smart-blur" src={item.src} alt="" aria-hidden="true" /><img className="smart-main kenburns" src={item.src} alt={`Birthday memory ${active + 1}`} onError={() => markBroken(item.id)} /></>}</div> : <div className="media-placeholder"><div className="placeholder-polaroid"><span>🎈</span><p>Memories coming soon</p></div><p className="placeholder-hint">Photos and videos shared for Sakshi will appear here</p></div>}</section>{content.wishes.length > 0 && <section className="display-wish" aria-label="Wishes for Sakshi"><div className="wish-marquee"><div className="wish-run" style={content.wishes.length === 1 ? { animation: "none", margin: "0 auto" } : { animationDuration: `${runSeconds}s` }}><div className="wish-group" style={content.wishes.length === 1 ? { paddingRight: 0 } : undefined}>{content.wishes.map((w) => <span key={w.id}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>{content.wishes.length > 1 && <div className="wish-group" aria-hidden="true">{content.wishes.map((w) => <span key={`b-${w.id}`}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>}</div></div></section>}<footer className="display-footer">With warm wishes from the Accountsntax.com team</footer></main>;
+  return <main className="display-page"><ThreeBalloons restrained /><div className="bunting" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} />)}</div><div className="display-brand"><img className="display-logo" src={brandLogo} alt="Accountsntax.com" /></div><section className="display-hero"><h1>Happy Birthday,<br />Sakshi Garg!</h1><p className="display-subtitle">Celebrating vision, leadership, and you.</p><ul className="display-traits" aria-label="Celebrating"><li>✨ Visionary</li><li>💖 Kind heart</li><li>🌟 Inspiring leader</li><li>🎯 Goal-driven</li></ul><p className="display-note">Today we celebrate the person who makes every day at Accountsntax brighter. Here’s to another year of joy, growth and big wins!</p></section><section className="display-media" aria-label="Birthday slideshow">{item ? <div className={`smart-frame ${SLIDE_ANIMS[animIdx]}`} key={item.id}>{item.type === "video" ? <><video className="smart-blur" src={item.src} autoPlay muted loop playsInline aria-hidden="true" /><video ref={videoRef} className="smart-main" src={item.src} autoPlay loop={visibleMedia.length === 1} playsInline onEnded={advanceSlide} onError={() => markBroken(item.id)} />{soundBlocked && <button type="button" onClick={() => { if (videoRef.current) { videoRef.current.muted = false; void videoRef.current.play(); setSoundBlocked(false); } }} style={{ position: "absolute", right: "1rem", bottom: "1rem", zIndex: 5, padding: ".45rem .85rem", borderRadius: "999px", border: "1px solid rgba(246,198,197,.55)", background: "rgba(16,11,18,.82)", color: "#fff4ef", fontSize: ".8rem", cursor: "pointer" }}>🔊 Tap for sound</button>}</> : <><img className="smart-blur" src={item.src} alt="" aria-hidden="true" /><img className="smart-main kenburns" src={item.src} alt={`Birthday memory ${active + 1}`} onError={() => markBroken(item.id)} /></>}</div> : <div className="media-placeholder"><div className="placeholder-polaroid"><span>🎈</span><p>Memories coming soon</p></div><p className="placeholder-hint">Photos and videos shared for Sakshi will appear here</p></div>}</section>{content.wishes.length > 0 && <section className="display-wish" aria-label="Wishes for Sakshi"><div className="wish-marquee"><div className="wish-run" style={content.wishes.length === 1 ? { animation: "none", margin: "0 auto" } : { animationDuration: `${runSeconds}s` }}><div className="wish-group" style={content.wishes.length === 1 ? { paddingRight: 0 } : undefined}>{content.wishes.map((w) => <span key={w.id}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>{content.wishes.length > 1 && <div className="wish-group" aria-hidden="true">{content.wishes.map((w) => <span key={`b-${w.id}`}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>}</div></div></section>}<footer className="display-footer">With warm wishes from the Accountsntax.com team</footer></main>;
 }
