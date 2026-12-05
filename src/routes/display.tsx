@@ -35,6 +35,7 @@ function DisplayPage() {
   const [brokenIds, setBrokenIds] = useState<Set<string>>(() => new Set());
   const [soundBlocked, setSoundBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const keepAwakeVideoRef = useRef<HTMLVideoElement | null>(null);
   const known = useRef<Set<string>>(new Set());
   const visibleMedia = content.media.filter((m) => !brokenIds.has(m.id));
   const markBroken = (id: string) =>
@@ -102,9 +103,59 @@ function DisplayPage() {
       }
     }
   }, [content.media]);
+
+  useEffect(() => {
+    let sentinel: { release: () => Promise<void> } | null = null;
+    let disposed = false;
+
+    const requestWakeLock = async () => {
+      try {
+        const wl = (navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+        if (!wl || disposed) return;
+        sentinel = await wl.request("screen");
+      } catch {
+        // Ignore if Wake Lock is unsupported or blocked.
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void requestWakeLock();
+        void keepAwakeVideoRef.current?.play().catch(() => {});
+      }
+    };
+
+    void requestWakeLock();
+    document.addEventListener("visibilitychange", onVisibility);
+
+    // Silent 1fps 2x2 video stream fallback so Fire TV / Amazon Silk keeps the screen awake
+    let stream: MediaStream | undefined;
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 2;
+      canvas.height = 2;
+      const ctx = canvas.getContext("2d");
+      ctx?.fillRect(0, 0, 2, 2);
+      const capture = (canvas as HTMLCanvasElement & { captureStream?: (fps?: number) => MediaStream }).captureStream;
+      if (typeof capture === "function" && keepAwakeVideoRef.current) {
+        stream = capture.call(canvas, 1);
+        keepAwakeVideoRef.current.srcObject = stream;
+        void keepAwakeVideoRef.current.play().catch(() => {});
+      }
+    } catch {
+      // Ignore if captureStream is unavailable.
+    }
+
+    return () => {
+      disposed = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      void sentinel?.release().catch(() => {});
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
   const runSeconds = Math.max(
     14,
     Math.round(content.wishes.reduce((s, w) => s + w.message.length + w.name.length + 8, 0) * 0.14),
   );
-  return <main className="display-page"><ThreeBalloons restrained /><div className="bunting" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} />)}</div><div className="display-brand"><img className="display-logo" src={brandLogo} alt="Accountsntax.com" /></div><section className="display-hero"><h1>Happy Birthday,<br />Sakshi Garg!</h1><p className="display-subtitle">Celebrating vision, leadership, and you.</p><ul className="display-traits" aria-label="Celebrating"><li>✨ Visionary</li><li>💖 Kind heart</li><li>🌟 Inspiring leader</li><li>🎯 Goal-driven</li></ul><p className="display-note">Today we celebrate the person who makes every day at Accountsntax brighter. Here’s to another year of joy, growth and big wins!</p></section><section className="display-media" aria-label="Birthday slideshow">{item ? <div className={`smart-frame ${SLIDE_ANIMS[animIdx]}`} key={item.id}>{item.type === "video" ? <><video className="smart-blur" src={item.src} autoPlay muted loop playsInline aria-hidden="true" /><video ref={videoRef} className="smart-main" src={item.src} autoPlay loop={visibleMedia.length === 1} playsInline onEnded={advanceSlide} onError={() => markBroken(item.id)} />{soundBlocked && <button type="button" onClick={() => { if (videoRef.current) { videoRef.current.muted = false; void videoRef.current.play(); setSoundBlocked(false); } }} style={{ position: "absolute", right: "1rem", bottom: "1rem", zIndex: 5, padding: ".45rem .85rem", borderRadius: "999px", border: "1px solid rgba(246,198,197,.55)", background: "rgba(16,11,18,.82)", color: "#fff4ef", fontSize: ".8rem", cursor: "pointer" }}>🔊 Tap for sound</button>}</> : <><img className="smart-blur" src={item.src} alt="" aria-hidden="true" /><img className="smart-main kenburns" src={item.src} alt={`Birthday memory ${active + 1}`} onError={() => markBroken(item.id)} /></>}</div> : <div className="media-placeholder"><div className="placeholder-polaroid"><span>🎈</span><p>Memories coming soon</p></div><p className="placeholder-hint">Photos and videos shared for Sakshi will appear here</p></div>}</section>{content.wishes.length > 0 && <section className="display-wish" aria-label="Wishes for Sakshi"><div className="wish-marquee"><div className="wish-run" style={content.wishes.length === 1 ? { animation: "none", margin: "0 auto" } : { animationDuration: `${runSeconds}s` }}><div className="wish-group" style={content.wishes.length === 1 ? { paddingRight: 0 } : undefined}>{content.wishes.map((w) => <span key={w.id}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>{content.wishes.length > 1 && <div className="wish-group" aria-hidden="true">{content.wishes.map((w) => <span key={`b-${w.id}`}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>}</div></div></section>}<footer className="display-footer">With warm wishes from the Accountsntax.com team</footer></main>;
+  return <main className="display-page"><video ref={keepAwakeVideoRef} muted autoPlay playsInline aria-hidden="true" style={{ position: "fixed", width: 1, height: 1, opacity: 0.001, pointerEvents: "none" }} /><ThreeBalloons restrained /><div className="bunting" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} />)}</div><div className="display-brand"><img className="display-logo" src={brandLogo} alt="Accountsntax.com" /></div><section className="display-hero"><h1>Happy Birthday,<br />Sakshi Garg!</h1><p className="display-subtitle">Celebrating vision, leadership, and you.</p><ul className="display-traits" aria-label="Celebrating"><li>✨ Visionary</li><li>💖 Kind heart</li><li>🌟 Inspiring leader</li><li>🎯 Goal-driven</li></ul><p className="display-note">Today we celebrate the person who makes every day at Accountsntax brighter. Here’s to another year of joy, growth and big wins!</p></section><section className="display-media" aria-label="Birthday slideshow">{item ? <div className={`smart-frame ${SLIDE_ANIMS[animIdx]}`} key={item.id}>{item.type === "video" ? <><video className="smart-blur" src={item.src} autoPlay muted loop playsInline aria-hidden="true" /><video ref={videoRef} className="smart-main" src={item.src} autoPlay loop={visibleMedia.length === 1} playsInline onEnded={advanceSlide} onError={() => markBroken(item.id)} />{soundBlocked && <button type="button" onClick={() => { if (videoRef.current) { videoRef.current.muted = false; void videoRef.current.play(); setSoundBlocked(false); } }} style={{ position: "absolute", right: "1rem", bottom: "1rem", zIndex: 5, padding: ".45rem .85rem", borderRadius: "999px", border: "1px solid rgba(246,198,197,.55)", background: "rgba(16,11,18,.82)", color: "#fff4ef", fontSize: ".8rem", cursor: "pointer" }}>🔊 Tap for sound</button>}</> : <><img className="smart-blur" src={item.src} alt="" aria-hidden="true" /><img className="smart-main kenburns" src={item.src} alt={`Birthday memory ${active + 1}`} onError={() => markBroken(item.id)} /></>}</div> : <div className="media-placeholder"><div className="placeholder-polaroid"><span>🎈</span><p>Memories coming soon</p></div><p className="placeholder-hint">Photos and videos shared for Sakshi will appear here</p></div>}</section>{content.wishes.length > 0 && <section className="display-wish" aria-label="Wishes for Sakshi"><div className="wish-marquee"><div className="wish-run" style={content.wishes.length === 1 ? { animation: "none", margin: "0 auto" } : { animationDuration: `${runSeconds}s` }}><div className="wish-group" style={content.wishes.length === 1 ? { paddingRight: 0 } : undefined}>{content.wishes.map((w) => <span key={w.id}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>{content.wishes.length > 1 && <div className="wish-group" aria-hidden="true">{content.wishes.map((w) => <span key={`b-${w.id}`}><em>“{w.message}”</em><b>- {w.name}</b></span>)}</div>}</div></div></section>}<footer className="display-footer">With warm wishes from the Accountsntax.com team</footer></main>;
 }
